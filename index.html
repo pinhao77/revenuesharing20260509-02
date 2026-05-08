@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>火舞分帳系統</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6a00ff">
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+margin:0;
+min-height:100vh;
+font-family:sans-serif;
+background:
+radial-gradient(circle at center bottom, rgba(180,0,255,0.25), transparent 35%),
+linear-gradient(to bottom,#120018 0%,#050008 100%);
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+color:white;
+}
+
+.fire-wrapper{
+position:fixed;
+inset:0;
+display:flex;
+justify-content:center;
+align-items:flex-end;
+pointer-events:none;
+}
+
+.fire{
+position:relative;
+width:220px;
+height:280px;
+margin-bottom:30px;
+}
+
+.flame{
+position:absolute;
+bottom:0;
+left:50%;
+transform-origin:center bottom;
+border-radius:50% 50% 40% 40%;
+filter:blur(8px);
+animation:flicker 2s infinite ease-in-out;
+}
+
+.flame1{
+width:120px;
+height:180px;
+margin-left:-60px;
+background:rgba(170,0,255,.9);
+}
+
+.flame2{
+width:90px;
+height:150px;
+margin-left:-45px;
+background:rgba(220,120,255,.85);
+animation-delay:.3s;
+}
+
+.flame3{
+width:60px;
+height:100px;
+margin-left:-30px;
+background:rgba(255,255,255,.9);
+animation-delay:.6s;
+}
+
+@keyframes flicker{
+0%{transform:translateX(-50%) scale(1) rotate(-2deg);}
+25%{transform:translateX(-50%) scale(1.05,.95) rotate(2deg);}
+50%{transform:translateX(-50%) scale(.95,1.05) rotate(-1deg);}
+75%{transform:translateX(-50%) scale(1.08,.92) rotate(1deg);}
+100%{transform:translateX(-50%) scale(1) rotate(-2deg);}
+}
+
+.logs{
+position:absolute;
+bottom:0;
+width:220px;
+height:40px;
+}
+
+.log{
+position:absolute;
+width:120px;
+height:18px;
+background:linear-gradient(to right,#3a1600,#5c2400,#3a1600);
+border-radius:20px;
+top:10px;
+}
+
+.log1{
+left:20px;
+transform:rotate(20deg);
+}
+
+.log2{
+right:20px;
+transform:rotate(-20deg);
+}
+
+.container{
+position:relative;
+z-index:2;
+width:92%;
+max-width:420px;
+padding:24px;
+border-radius:28px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(16px);
+border:1px solid rgba(255,255,255,.12);
+box-shadow:0 0 40px rgba(170,0,255,.35);
+}
+
+h1{
+text-align:center;
+margin-top:0;
+margin-bottom:20px;
+}
+
+.section-title{
+margin-top:16px;
+margin-bottom:8px;
+opacity:.8;
+}
+
+.row{
+display:flex;
+gap:10px;
+}
+
+.row input{
+flex:1;
+}
+
+input{
+width:100%;
+padding:14px;
+margin-bottom:12px;
+border:none;
+border-radius:14px;
+background:rgba(255,255,255,.12);
+color:white;
+font-size:16px;
+}
+
+input::placeholder{
+color:rgba(255,255,255,.6);
+}
+
+button{
+width:100%;
+padding:15px;
+border:none;
+border-radius:16px;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+color:white;
+background:linear-gradient(135deg,#6a00ff,#c200ff);
+}
+
+.result{
+margin-top:22px;
+padding:18px;
+border-radius:18px;
+background:rgba(0,0,0,.35);
+line-height:1.9;
+}
+
+.highlight{
+color:#f0b3ff;
+font-size:18px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="fire-wrapper">
+<div class="fire">
+<div class="flame flame1"></div>
+<div class="flame flame2"></div>
+<div class="flame flame3"></div>
+
+<div class="logs">
+<div class="log log1"></div>
+<div class="log log2"></div>
+</div>
+</div>
+</div>
+
+<div class="container">
+<h1>🔥 火舞分帳系統</h1>
+
+<input id="total" type="number" placeholder="今日總收入">
+<input id="car" type="number" placeholder="車油錢">
+
+<div class="section-title">煤油設定</div>
+
+<div class="row">
+<input id="kerosenePrice" type="number" placeholder="煤油單價" value="200">
+<input id="keroseneCount" type="number" placeholder="煤油桶數">
+</div>
+
+<div class="section-title">去漬油設定</div>
+
+<div class="row">
+<input id="cleanPrice" type="number" placeholder="去漬油單價" value="50">
+<input id="cleanCount" type="number" placeholder="去漬油數量">
+</div>
+
+<input id="people" type="number" placeholder="表演者人數">
+
+<button onclick="calculate()">🔥 開始計算</button>
+
+<div id="output" class="result"></div>
+</div>
+
+<script>
+function round100(n){
+return Math.round(n/100)*100;
+}
+
+function calculate(){
+
+let total=+document.getElementById("total").value||0;
+let car=+document.getElementById("car").value||0;
+
+let kerosenePrice=+document.getElementById("kerosenePrice").value||0;
+let keroseneCount=+document.getElementById("keroseneCount").value||0;
+
+let cleanPrice=+document.getElementById("cleanPrice").value||0;
+let cleanCount=+document.getElementById("cleanCount").value||0;
+
+let people=+document.getElementById("people").value||0;
+
+let kerosene=kerosenePrice*keroseneCount;
+let clean=cleanPrice*cleanCount;
+
+let remain=total-car-kerosene-clean;
+
+let fee=remain*0.1;
+let per=people>0?(remain-fee)/people:0;
+
+if(per<500){
+fee=0;
+per=people>0?remain/people:0;
+}
+
+let final=round100(per);
+
+let diff=(remain-fee)-final*(people||1);
+fee+=diff;
+
+document.getElementById("output").innerHTML=`
+🚗 車油：${car} 元<br>
+🔥 煤油：${kerosene} 元<br>
+🧴 去漬油：${clean} 元<br><br>
+
+<span class="highlight">💰 團費：${Math.round(fee)} 元</span><br>
+<span class="highlight">👤 每人：${final} 元</span>
+`;
+}
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
